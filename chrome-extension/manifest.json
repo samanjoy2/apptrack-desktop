@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Application Tracker Capture",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Save full pages, screenshots, or submission receipts to Application Tracker for Windows.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3a50rJrlo2eBoTnB33mrTodBoU3lIAo5AZzMxoOUuMyBUK5HbpYhcljpmMQDcU5dJn2E8LtuoI4hWy2AugMAx6JAtzrD81bm0eKD5a9KBiAVGDY7m4IdHIy5xVTubG+fCsiIO5AN3DD2GXbghpEFj0NSYYJ24H9fs8kpTIcb1RoEg5XPx/CSDMNnl+RMCNmoH47hlMwrGfEsoyplrkfgggAHmGesVzCE0d4CcKnRlByKiLUwY/GddmU0Xwd8/gdfGybS4fhCr0cJ9d4d+/jTNr1rSGiRvq7h7PyZzufccoGxA9P5oNhM2b0owZ3j4HMsNq8/1aPRbadk+u85oPJ4NwIDAQAB",
   "permissions": ["activeTab", "debugger", "nativeMessaging", "scripting"],
