@@ -640,9 +640,9 @@ export function App() {
             aria-label="Search applications" value={search} onChange={event => { setSearch(event.target.value); if (view !== 'applications') navigate('applications'); }} />
             <kbd>Ctrl F</kbd></label>
           <div className="actions">
-            <button type="button" className="button outline" aria-pressed={view === 'applications' && filter === 'week'} onClick={showWeek}>
+            <button type="button" className="button outline" title="Due this week" aria-pressed={view === 'applications' && filter === 'week'} onClick={showWeek}>
               <CalendarClock size={15} /> Due this week{dueSoon > 0 && <span className="count-badge">{dueSoon}</span>}</button>
-            <button type="button" className="button outline" onClick={() => openImport()}><Upload size={15} /> Import</button>
+            <button type="button" className="button outline" title="Import image (Ctrl+I)" onClick={() => openImport()}><Upload size={15} /> Import</button>
             <button type="button" className="button ink" onClick={() => setDialog({ type: 'form' })}><Plus size={16} /> Add application</button>
             {hasRight && <button type="button" className="panel-toggle" aria-pressed={rightShown} onClick={toggleRight}
               title={rightShown ? 'Hide Next up panel' : 'Show Next up panel'} aria-label={rightShown ? 'Hide Next up panel' : 'Show Next up panel'}>

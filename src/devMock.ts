@@ -20,21 +20,21 @@ function app(id: string, title: string, organization: string, category: string, 
 }
 
 const applications: Application[] = [
-  app('1', 'Summer Research Internship', 'ETH Zürich', 'Internships', 2, 'inProgress'),
-  app('2', 'MSc Computer Science', 'TU Delft', 'Masters programs', 6, 'toApply'),
-  app('3', 'Google Generation Scholarship', 'Google', 'Scholarships', 11, 'inProgress'),
-  app('4', 'ML Engineer Intern', 'DeepMind', 'Internships', 19, 'toApply'),
-  app('5', 'DAAD Study Scholarship', 'DAAD', 'Scholarships', -2, 'toApply'),
-  app('6', 'Oxford Machine Learning Summer School', 'OxML', 'Summer schools', null, 'toApply'),
-  app('7', 'Software Engineering Intern', 'Stripe', 'Internships', -10, 'submitted', { outcome: 'interview' }),
-  app('8', 'MSc Data Science', 'University of Edinburgh', 'Masters programs', -25, 'submitted', { outcome: 'accepted' }),
-  app('9', 'Research Fellowship', 'Max Planck Institute', 'Fellowships', -15, 'submitted'),
-  app('10', 'Chevening Scholarship', 'UK Government', 'Scholarships', -40, 'submitted', { outcome: 'rejected' }),
-  app('11', 'AI Residency', 'Meta', 'Internships', 26, 'inProgress'),
+  app('1', 'Summer Research Internship', 'Northwind Institute', 'Internships', 2, 'inProgress'),
+  app('2', 'MSc Computer Science', 'Lakeside University', 'Masters programs', 6, 'toApply'),
+  app('3', 'Brightpath Scholars Program', 'Brightpath Foundation', 'Scholarships', 11, 'inProgress'),
+  app('4', 'ML Engineer Intern', 'Acme Labs', 'Internships', 19, 'toApply'),
+  app('5', 'Global Futures Scholarship', 'Global Futures Fund', 'Scholarships', -2, 'toApply'),
+  app('6', 'Summit Machine Learning School', 'Summit ML School', 'Summer schools', null, 'toApply'),
+  app('7', 'Software Engineering Intern', 'Contoso', 'Internships', -10, 'submitted', { outcome: 'interview' }),
+  app('8', 'MSc Data Science', 'Redwood University', 'Masters programs', -25, 'submitted', { outcome: 'accepted' }),
+  app('9', 'Research Fellowship', 'Fabrikam Research', 'Fellowships', -15, 'submitted'),
+  app('10', 'Horizon Leaders Scholarship', 'Horizon Council', 'Scholarships', -40, 'submitted', { outcome: 'rejected' }),
+  app('11', 'AI Residency', 'Tailspin AI', 'Internships', 26, 'inProgress'),
 ];
 
 const pending: Capture[] = [{
-  id: 'c1', kind: 'opportunity', source: 'chrome', sourceTitle: 'PhD Position in NLP — University of Amsterdam',
+  id: 'c1', kind: 'opportunity', source: 'chrome', sourceTitle: 'PhD Position in Language Technology — Harbor University',
   sourceUrl: 'https://example.com/phd', applicationId: null, createdAt: now - 3600, analysis: null, fullPage: true, archiveFormat: 'mhtml',
 }];
 

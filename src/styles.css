@@ -1132,3 +1132,8 @@ input[type="checkbox"] { transition: background-color .2s ease, border-color .2s
 .window-body > .panel-slot.left { grid-column: 1; grid-row: 1; }
 .window-body > .workspace { grid-column: 2; grid-row: 1; }
 .window-body > .panel-slot.right { grid-column: 3; grid-row: 1; }
+/* Narrower windows: outline buttons in the top bar show just their icon (and badge), leaving room for the title. */
+@media (max-width: 1180px) {
+  .topbar .actions .button.outline { font-size: 0; gap: 0; padding-inline: 9px; }
+  .topbar .actions .button.outline .count-badge { font-size: 11px; margin-left: 5px; }
+}
