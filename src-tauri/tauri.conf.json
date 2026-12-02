@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Application Tracker",
+  "version": "0.4.0",
+  "identifier": "com.applicationtracker.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "title": "Application Tracker", "width": 1200, "height": 790, "minWidth": 760, "minHeight": 560, "visible": false }],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self'; font-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "resources": {
+      "models/": "models/",
+      "../chrome-extension/": "chrome-extension/"
+    },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerHooks": "windows/hooks.nsh" }
+    }
+  }
+}

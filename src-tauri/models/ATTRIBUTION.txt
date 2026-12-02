@@ -1,0 +1,5 @@
+Ocrs models (https://github.com/robertknight/ocrs-models), trained on the
+HierText dataset by Google Research. Licensed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The model files are unmodified copies of the upstream ONNX artifacts.

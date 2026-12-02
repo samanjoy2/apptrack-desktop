@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Application Tracker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><img src="icons/32.png" alt="" /><span><strong>Application Tracker</strong><small>Capture this page</small></span></header>
+    <p id="page">Current tab</p>
+    <div class="actions">
+      <button type="button" data-kind="opportunity" class="primary">
+        <span class="label">Save opportunity</span><span class="hint">A listing you want to apply to</span>
+      </button>
+      <button type="button" data-kind="submission">
+        <span class="label">Record submission</span><span class="hint">A confirmation page after applying</span>
+      </button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
