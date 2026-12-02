@@ -22,6 +22,7 @@ import {
 import { Review } from './Review';
 import { Checklist, Letters, ProgressPicker } from './details';
 import { receiptEvidence } from './receipts';
+import { WindowControls } from './windowControls';
 import { Inspector, OrgAvatar, Pipeline, PipelineChart, ResultsChart, StatCards } from './overview';
 
 type View = 'applications' | 'pending' | 'settings';
@@ -570,8 +571,8 @@ export function App() {
   };
 
   return (
-    <div className="app-frame">
-      <nav className="rail" aria-label="Quick navigation">
+    <div className="app-frame" data-tauri-drag-region>
+      <nav className="rail" aria-label="Quick navigation" data-tauri-drag-region>
         <span className="rail-logo" title="Application Tracker"><FolderCheck size={19} strokeWidth={2.2} /></span>
         <button type="button" className={view === 'applications' && !category ? 'rail-button active' : 'rail-button'} title="Applications"
           aria-label="Applications" onClick={() => navigate('applications')}><LayoutGrid size={18} /></button>
@@ -583,7 +584,7 @@ export function App() {
         <button type="button" className={view === 'applications' && filter === 'week' ? 'rail-button active' : 'rail-button'}
           title="Due this week" aria-label="Due this week" onClick={showWeek}><CalendarClock size={18} /></button>
         <button type="button" className="rail-button" title="Search (Ctrl+F)" aria-label="Search" onClick={focusSearch}><Search size={18} /></button>
-        <span className="rail-spacer" />
+        <span className="rail-spacer" data-tauri-drag-region />
         <button type="button" className="rail-button" aria-label="Toggle dark mode"
           title={appearance === 'dark' ? 'Switch to light' : 'Switch to dark'}
           onClick={() => changeAppearance(document.documentElement.dataset.theme === 'dark'
@@ -594,8 +595,8 @@ export function App() {
       </nav>
 
       <div className="app-window">
-        <header className="topbar">
-          <p className="crumbs"><span>Tracker</span> / <strong>{title}</strong></p>
+        <header className="topbar" data-tauri-drag-region>
+          <p className="crumbs" data-tauri-drag-region><span>Tracker</span> / <strong>{title}</strong></p>
           <label className="search global-search"><Search size={16} /><input ref={searchRef} type="search" placeholder="Search applications, notes, saved pages"
             aria-label="Search applications" value={search} onChange={event => { setSearch(event.target.value); if (view !== 'applications') navigate('applications'); }} />
             <kbd>Ctrl F</kbd></label>
@@ -604,6 +605,8 @@ export function App() {
               <CalendarClock size={15} /> Due this week{dueSoon > 0 && <span className="count-badge">{dueSoon}</span>}</button>
             <button type="button" className="button outline" onClick={() => openImport()}><Upload size={15} /> Import</button>
             <button type="button" className="button ink" onClick={() => setDialog({ type: 'form' })}><Plus size={16} /> Add application</button>
+            <span className="topbar-divider" />
+            <WindowControls />
           </div>
         </header>
 

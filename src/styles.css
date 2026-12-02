@@ -928,3 +928,17 @@ input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; cu
 .focus-empty-icon { box-shadow: none; background: color-mix(in srgb, var(--green) 13%, transparent); }
 .count-badge { min-width: 18px; padding: 0 6px; border-radius: 99px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 650; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .button.outline[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+
+/* ───────────── Built-in title bar (frameless window) ───────────── */
+.app-frame { user-select: none; }
+.app-frame input, .app-frame textarea, .app-frame [contenteditable] { user-select: text; }
+.topbar { padding-right: 8px; }
+.topbar-divider { width: 1px; height: 22px; margin: 0 2px 0 4px; background: var(--separator-strong); }
+.window-controls { display: flex; align-items: center; gap: 2px; }
+.window-controls button {
+  width: 36px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px;
+  background: transparent; color: var(--label-2); transition: background-color .12s ease, color .12s ease;
+}
+.window-controls button:hover { background: var(--fill); color: var(--label); }
+.window-controls button.close:hover { background: #e81123; color: #fff; }
+.window-controls button:focus-visible { outline-offset: -2px; }
