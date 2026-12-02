@@ -13,8 +13,8 @@ OUT = ROOT / 'src-tauri' / 'windows'
 ICON = ROOT / 'src-tauri' / 'icons' / 'icon.png'
 FONTS = Path('C:/Windows/Fonts')
 SCALE = 4  # draw large, then downsample for smooth edges
-INK = (20, 38, 31)
-MUTED = (92, 112, 103)
+INK = (24, 24, 48)
+MUTED = (98, 98, 120)
 
 
 def font(name: str, size: float) -> ImageFont.FreeTypeFont:
@@ -47,7 +47,7 @@ def paste_icon(canvas: Image.Image, at, size):
     icon = Image.open(ICON).convert('RGBA').resize((size * SCALE, size * SCALE), Image.LANCZOS)
     shadow = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
     x, y = at[0] * SCALE, at[1] * SCALE
-    ImageDraw.Draw(shadow).rounded_rectangle((x, y + 3 * SCALE, x + size * SCALE, y + (size + 3) * SCALE), radius=size * SCALE * .24, fill=(20, 60, 45, 70))
+    ImageDraw.Draw(shadow).rounded_rectangle((x, y + 3 * SCALE, x + size * SCALE, y + (size + 3) * SCALE), radius=size * SCALE * .24, fill=(60, 50, 160, 70))
     canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(5 * SCALE)))
     canvas.alpha_composite(icon, (x, y))
 

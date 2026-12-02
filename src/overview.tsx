@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   ArrowUpRight, CalendarClock, CalendarPlus, CheckCircle2, Clock, ExternalLink, FileStack, Inbox, Layers, Pencil, Send, Sparkles,
 } from 'lucide-react';
+import { CountUp } from './motion';
 import { OUTCOME, STATUS, deadlineLabel, relativeDeadline, type Application, type Outcome, type Status } from './data';
 
 const DAY = 86400;
+const order = (index: number) => ({ '--i': index }) as CSSProperties;
 const shortDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
 const weekdayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -33,7 +35,7 @@ function Ring({ value, total, tone }: { value: number; total: number; tone: stri
       <circle cx="18" cy="18" r={radius} className="ring-track" />
       <circle cx="18" cy="18" r={radius} className="ring-value" strokeDasharray={`${share * length} ${length}`} />
     </svg>
-    <strong>{value}</strong>
+    <strong><CountUp value={value} /></strong>
   </span>;
 }
 
@@ -57,12 +59,12 @@ export function StatCards({ applications, now, filter, onFilter }: {
     { id: 'submitted', label: 'Submitted', value: submitted.length, tone: 'purple', icon: <Send size={16} />,
       note: <><b className="up">{awaiting}</b> awaiting reply</> },
   ];
-  return <div className="stat-grid">
-    {cards.map(card => <button type="button" key={card.id} className={filter === card.id ? 'stat-card active' : 'stat-card'}
+  return <div className="stat-grid stagger">
+    {cards.map((card, index) => <button type="button" key={card.id} style={order(index)} className={filter === card.id ? 'stat-card active' : 'stat-card'}
       aria-pressed={filter === card.id} onClick={() => onFilter(filter === card.id ? 'all' : card.id)}>
       <span className="stat-label">{card.label}</span>
       <span className={'stat-glyph tone-' + card.tone}>{card.icon}</span>
-      <strong className="stat-value">{card.value}</strong>
+      <strong className="stat-value"><CountUp value={card.value} /></strong>
       <span className="stat-note"><ArrowUpRight size={12} />{card.note}</span>
     </button>)}
   </div>;
@@ -79,15 +81,15 @@ export function Pipeline({ applications, now, filter, onFilter }: {
     { id: 'submitted', label: 'Awaiting reply', tone: 'blue', items: applications.filter(item => item.status === 'submitted' && !item.outcome) },
     { id: 'heard', label: 'Heard back', tone: 'green', items: applications.filter(item => item.outcome) },
   ];
-  return <div className="pipeline" role="group" aria-label="Pipeline">
-    {stages.map(stage => {
+  return <div className="pipeline stagger" role="group" aria-label="Pipeline">
+    {stages.map((stage, index) => {
       const next = stage.items.filter(item => item.deadlineAt !== null && item.deadlineAt >= now)
         .sort((a, b) => a.deadlineAt! - b.deadlineAt!)[0];
       const sub = stage.id === 'heard'
         ? `${stage.items.filter(item => item.outcome === 'accepted').length} accepted`
         : next ? 'Next due ' + dueLabel(next.deadlineAt!) : stage.items.length ? 'No upcoming date' : 'Nothing here';
       const orgs = [...new Set(stage.items.map(item => item.organization || item.title))].slice(0, 2);
-      return <button type="button" key={stage.id} className="pipeline-stage" aria-pressed={filter === stage.id}
+      return <button type="button" key={stage.id} style={order(index)} className="pipeline-stage" aria-pressed={filter === stage.id}
         onClick={() => onFilter(filter === stage.id ? 'all' : stage.id)}>
         <Ring value={stage.items.length} total={total} tone={stage.tone} />
         <span className="pipeline-text"><strong>{stage.label}</strong><small>{sub}</small></span>
@@ -112,14 +114,14 @@ export function PipelineChart({ applications }: { applications: Application[] })
       <span><h3>Application pipeline</h3><small>{readyShare === null ? 'Add checklists to track documents' : `${readyShare}% of documents ready`}</small></span>
       <span className="chip-button"><FileStack size={13} /> All time</span>
     </header>
-    <p className="chart-hero"><strong>{applications.length}</strong> tracked</p>
+    <p className="chart-hero"><strong><CountUp value={applications.length} /></strong> tracked</p>
     <div className="split-columns">
       {parts.map(part => <div key={part.key} style={{ flexGrow: Math.max(part.count, total * .18) }}>
         <span><b>{Math.round(part.count / total * 100)}%</b> {part.count}</span>
       </div>)}
     </div>
     <div className="split-bar" aria-hidden="true">
-      {parts.map(part => <span key={part.key} className={'seg ' + part.key} style={{ flexGrow: Math.max(part.count, total * .18) }} />)}
+      {parts.map((part, index) => <span key={part.key} className={'seg ' + part.key} style={{ flexGrow: Math.max(part.count, total * .18), '--i': index } as CSSProperties} />)}
     </div>
     <ul className="legend">
       {parts.map(part => <li key={part.key}><i className={'dot ' + part.key} />{part.label}</li>)}
@@ -147,9 +149,9 @@ export function ResultsChart({ applications, filter, onFilter }: {
       <span className="chip-button"><CheckCircle2 size={13} /> {submitted.length} submitted</span>
     </header>
     {submitted.length ? <div className="bars">
-      {bars.map(bar => {
+      {bars.map((bar, index) => {
         const share = Math.round(bar.count / total * 100);
-        return <button type="button" key={bar.id} className={'bar-col ' + bar.id} aria-pressed={filter === bar.id}
+        return <button type="button" key={bar.id} style={order(index)} className={'bar-col ' + bar.id} aria-pressed={filter === bar.id}
           aria-label={`${bar.label}: ${bar.count}`} onClick={() => onFilter(filter === bar.id ? 'all' : bar.id)}>
           <span className="bar-track">
             {bar.id === topId && top > 0 && <span className="bar-tip" style={{ bottom: `calc(${Math.max(share, 14)}% + 8px)` }}>{bar.count}</span>}
@@ -182,7 +184,7 @@ export function Inspector({ applications, now, pending, onOpen, onEdit, onLink, 
   const tones = ['blue', 'orange', 'green', 'purple'];
 
   return <aside className="inspector" aria-label="Next up">
-    {focus ? <section className="focus-card">
+    {focus ? <section className="focus-card" key={focus.id}>
       <div className="focus-head">
         <span className="focus-kicker">Next up</span>
         <button type="button" className="icon-button" aria-label="Edit application" title="Edit" onClick={() => onEdit(focus.id)}><Pencil size={14} /></button>
@@ -210,10 +212,10 @@ export function Inspector({ applications, now, pending, onOpen, onEdit, onLink, 
       <p className="focus-sub">Nothing left to submit. New captures from Chrome show up here.</p>
     </section>}
 
-    {upcoming.length > 1 && <section className="upcoming">
+    {upcoming.length > 1 && <section className="upcoming stagger">
       <h3>Upcoming</h3>
       <ul>
-        {upcoming.slice(1, 5).map((item, index) => <li key={item.id}>
+        {upcoming.slice(1, 5).map((item, index) => <li key={item.id} style={order(index)}>
           <button type="button" onClick={() => onOpen(item.id)}>
             <span className={'tile tone-' + tones[index % tones.length]}>{icons[index % icons.length]}</span>
             <span className="upcoming-text"><strong>{item.title}</strong>

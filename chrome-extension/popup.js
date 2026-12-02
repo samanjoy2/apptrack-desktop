@@ -1,5 +1,7 @@
 const page = document.getElementById('page');
 const feedback = document.getElementById('feedback');
+const host = document.getElementById('host');
+const favicon = document.getElementById('favicon');
 const buttons = [...document.querySelectorAll('button[data-kind]')];
 let retry;
 
@@ -11,14 +13,19 @@ async function activeTab() {
   return tab;
 }
 
-function showStatus(message, error = false) {
+// state: 'busy' (spinner), 'ok' (green tick) or 'error'.
+function showStatus(message, state = 'ok') {
   feedback.textContent = message;
-  feedback.toggleAttribute('data-error', error);
+  feedback.dataset.state = state;
+  // Restart the pop-in animation for each new message.
+  feedback.style.animation = 'none';
+  void feedback.offsetWidth;
+  feedback.style.animation = '';
 }
 
 async function capture(kind) {
   buttons.forEach(button => { button.disabled = true; });
-  showStatus('Saving full page…');
+  showStatus('Saving full page…', 'busy');
   try {
     const tab = await activeTab();
     if (!retry || retry.kind !== kind || retry.url !== tab.url || retry.tabId !== tab.id) {
@@ -36,15 +43,25 @@ async function capture(kind) {
     const message = error instanceof Error ? error.message : String(error);
     showStatus(/native messaging host|native host|specified native/i.test(message)
       ? 'Chrome could not reach the desktop app. Install or repair Application Tracker, then try again.'
-      : message, true);
+      : message, 'error');
     buttons.forEach(button => { button.disabled = false; });
   }
 }
 
 buttons.forEach(button => button.addEventListener('click', () => void capture(button.dataset.kind)));
 void activeTab().then(tab => {
-  page.textContent = tab.title || new URL(tab.url).hostname;
+  const url = new URL(tab.url);
+  const site = url.hostname.replace(/^www\./, '');
+  page.textContent = tab.title || site;
   page.title = page.textContent;
+  host.textContent = site;
+  favicon.textContent = site[0]?.toUpperCase() ?? '';
+  if (tab.favIconUrl && /^(https?:|data:image\/)/i.test(tab.favIconUrl)) {
+    const icon = new Image();
+    icon.alt = '';
+    icon.onload = () => favicon.replaceChildren(icon);
+    icon.src = tab.favIconUrl;
+  }
 }).catch(error => {
   page.textContent = error.message;
   page.style.whiteSpace = 'normal';

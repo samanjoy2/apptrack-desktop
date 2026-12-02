@@ -9,18 +9,32 @@ export function Modal({ title, onClose, children, wide = false }: PropsWithChild
   wide?: boolean;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [closing, setClosing] = useState(false);
+  const timer = useRef(0);
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
-    return () => element?.close();
+    return () => { window.clearTimeout(timer.current); element?.close(); };
   }, []);
+  // Play the closing animation, then let the parent decide. If it keeps the dialog open (busy), it slides back in.
+  function requestClose() {
+    if (closing) return;
+    setClosing(true);
+    timer.current = window.setTimeout(() => { onClose(); setClosing(false); }, 170);
+  }
 
   return (
-    <dialog className={wide ? 'modal modal-wide' : 'modal'} ref={dialog}
-      aria-label={title} onCancel={event => { event.preventDefault(); onClose(); }}>
+    <dialog className={(wide ? 'modal modal-wide' : 'modal') + (closing ? ' closing' : '')} ref={dialog}
+      aria-label={title} onCancel={event => { event.preventDefault(); requestClose(); }}
+      onMouseDown={event => {
+        // Only a press on the dimmed backdrop closes, not one on the dialog's own scrollbar or padding.
+        const box = dialog.current?.getBoundingClientRect();
+        if (event.target === dialog.current && box && (event.clientX < box.left || event.clientX > box.right
+          || event.clientY < box.top || event.clientY > box.bottom)) requestClose();
+      }}>
       <header className="modal-header">
         <h2>{title}</h2>
-        <button className="icon-button" type="button" aria-label="Close" onClick={onClose}><X size={19} /></button>
+        <button className="icon-button" type="button" aria-label="Close" onClick={requestClose}><X size={19} /></button>
       </header>
       {children}
     </dialog>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { open } from '@tauri-apps/plugin-dialog';
@@ -7,7 +8,7 @@ import {
   ArrowRight, CalendarClock, Check, CheckCircle2, ChevronDown, Circle, CircleDot, Clipboard, ClipboardPaste, Copy,
   Combine, CopyCheck, ExternalLink as ExternalIcon, Eye, FileImage, FolderCheck, FolderOpen, Globe, Inbox, Layers, Monitor, Moon, MoreHorizontal,
   Award, Briefcase, Folder, FolderInput, FlaskConical, GraduationCap, HandCoins, Medal, Presentation, Rocket, School, Trophy,
-  CalendarPlus, Clock, DatabaseBackup, LayoutGrid, ListChecks, Pencil, Plus, RefreshCw, Search, Settings2, Sun, SquareCheck, Trash2, Upload, X,
+  CalendarPlus, Clock, PanelLeft, PanelLeftClose, PanelRight, DatabaseBackup, LayoutGrid, ListChecks, Pencil, Plus, RefreshCw, Search, Settings2, Sun, SquareCheck, Trash2, Upload, X,
 } from 'lucide-react';
 import { ContextMenu, editableTarget, textMenu, useContextMenu, type MenuItem } from './menu';
 import { ApplicationFields, CaptureExports, DuplicateWarning, ExternalLink, Modal, RefineBox } from './components';
@@ -23,6 +24,8 @@ import { Review } from './Review';
 import { Checklist, Letters, ProgressPicker } from './details';
 import { receiptEvidence } from './receipts';
 import { WindowControls } from './windowControls';
+import { Logo } from './logo';
+import { useMedia, useSlidingIndicator, useStoredFlag } from './motion';
 import { Inspector, OrgAvatar, Pipeline, PipelineChart, ResultsChart, StatCards } from './overview';
 
 type View = 'applications' | 'pending' | 'settings';
@@ -80,6 +83,16 @@ export function App() {
   const [organizing, setOrganizing] = useState(false);
   const categorizeAttempt = useRef('');
   const [appearance, setAppearance] = useState(() => loadTheme().appearance);
+  // Side panels: docked columns on wide windows (remembered), slide-in drawers on narrow ones (closed by default).
+  const compactLeft = useMedia('(max-width: 900px)');
+  const compactRight = useMedia('(max-width: 1180px)');
+  const [leftDocked, setLeftDocked] = useStoredFlag('tracker-left-panel', true);
+  const [rightDocked, setRightDocked] = useStoredFlag('tracker-right-panel', true);
+  const [leftDrawer, setLeftDrawer] = useState(false);
+  const [rightDrawer, setRightDrawer] = useState(false);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const workspaceNavRef = useRef<HTMLElement>(null);
+  const categoryNavRef = useRef<HTMLElement>(null);
   const contextMenu = useContextMenu();
   const searchRef = useRef<HTMLInputElement>(null);
   const backgroundMenu = useRef<() => MenuItem[]>(() => []);
@@ -400,10 +413,21 @@ export function App() {
     await refresh();
   }
 
-  function changeAppearance(next: Appearance) {
-    const theme = { ...loadTheme(), appearance: next };
-    applyTheme(theme);
-    setAppearance(next);
+  function changeAppearance(next: Appearance, origin?: { x: number; y: number }) {
+    const apply = () => flushSync(() => {
+      applyTheme({ ...loadTheme(), appearance: next });
+      setAppearance(next);
+    });
+    if (!origin || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+    // Reveal the new theme as a circle growing from the button that was pressed.
+    const transition = document.startViewTransition(apply);
+    void transition.ready.then(() => {
+      const radius = Math.hypot(Math.max(origin.x, innerWidth - origin.x), Math.max(origin.y, innerHeight - origin.y));
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`] },
+        { duration: 620, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => undefined);
   }
 
   function selectRow(item: Application, event: React.MouseEvent) {
@@ -525,6 +549,7 @@ export function App() {
 
   shortcuts.current = event => {
     if (dialogRef.current || confirm || document.querySelector('dialog[open]')) return;
+    if (event.key === 'Escape' && (leftDrawer || rightDrawer)) { setLeftDrawer(false); setRightDrawer(false); return; }
     const typing = !!editableTarget(event.target) || event.target instanceof HTMLSelectElement;
     const ctrl = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
@@ -557,11 +582,21 @@ export function App() {
 
   function navigate(next: View) {
     setView(next);
+    setLeftDrawer(false);
+    setRightDrawer(false);
     setCategory(null);
     setProblem('');
     setSelected(new Set());
   }
 
+  const hasRight = view === 'applications';
+  const leftShown = compactLeft ? leftDrawer : leftDocked;
+  const rightShown = hasRight && (compactRight ? rightDrawer : rightDocked);
+  useSlidingIndicator(filtersRef, 'button[aria-pressed="true"]', `${filter}|${view}|${applications.length > 0}`);
+  useSlidingIndicator(workspaceNavRef, '.nav-link.selected', `${view}|${category}|${leftShown}`);
+  useSlidingIndicator(categoryNavRef, '.nav-link.selected', `${view}|${category}|${categories.length}|${leftShown}`);
+  const toggleLeft = () => { if (compactLeft) { setRightDrawer(false); setLeftDrawer(open => !open); } else setLeftDocked(open => !open); };
+  const toggleRight = () => { if (compactRight) { setLeftDrawer(false); setRightDrawer(open => !open); } else setRightDocked(open => !open); };
   const title = view === 'applications' ? category ?? 'Applications' : view === 'pending' ? 'Pending review' : 'Settings';
   const unfinishedCount = applications.filter(item => item.status !== 'submitted').length;
   const showWeek = () => {
@@ -573,7 +608,7 @@ export function App() {
   return (
     <div className="app-frame" data-tauri-drag-region>
       <nav className="rail" aria-label="Quick navigation" data-tauri-drag-region>
-        <span className="rail-logo" title="Application Tracker"><FolderCheck size={19} strokeWidth={2.2} /></span>
+        <span className="rail-logo" title="Application Tracker" data-tauri-drag-region><Logo size={38} /></span>
         <button type="button" className={view === 'applications' && !category ? 'rail-button active' : 'rail-button'} title="Applications"
           aria-label="Applications" onClick={() => navigate('applications')}><LayoutGrid size={18} /></button>
         <button type="button" className={view === 'pending' ? 'rail-button active' : 'rail-button'} title="Pending review"
@@ -587,8 +622,9 @@ export function App() {
         <span className="rail-spacer" data-tauri-drag-region />
         <button type="button" className="rail-button" aria-label="Toggle dark mode"
           title={appearance === 'dark' ? 'Switch to light' : 'Switch to dark'}
-          onClick={() => changeAppearance(document.documentElement.dataset.theme === 'dark'
-            || (appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark')}>
+          onClick={event => changeAppearance(document.documentElement.dataset.theme === 'dark'
+            || (appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark',
+            { x: event.clientX, y: event.clientY })}>
           {appearance === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
         <button type="button" className={view === 'settings' ? 'rail-button rail-settings active' : 'rail-button rail-settings'} title="Settings (Ctrl+,)"
           aria-label="Settings" onClick={() => navigate('settings')}><Settings2 size={19} /></button>
@@ -596,7 +632,10 @@ export function App() {
 
       <div className="app-window">
         <header className="topbar" data-tauri-drag-region>
-          <p className="crumbs" data-tauri-drag-region><span>Tracker</span> / <strong>{title}</strong></p>
+          <p className="crumbs" data-tauri-drag-region>
+            <button type="button" className="panel-toggle" aria-pressed={leftShown} title={leftShown ? 'Hide sidebar' : 'Show sidebar'}
+              aria-label={leftShown ? 'Hide sidebar' : 'Show sidebar'} onClick={toggleLeft}><PanelLeft size={17} /></button>
+            <span className="crumb-root">Tracker /</span> <strong>{title}</strong></p>
           <label className="search global-search"><Search size={16} /><input ref={searchRef} type="search" placeholder="Search applications, notes, saved pages"
             aria-label="Search applications" value={search} onChange={event => { setSearch(event.target.value); if (view !== 'applications') navigate('applications'); }} />
             <kbd>Ctrl F</kbd></label>
@@ -605,19 +644,26 @@ export function App() {
               <CalendarClock size={15} /> Due this week{dueSoon > 0 && <span className="count-badge">{dueSoon}</span>}</button>
             <button type="button" className="button outline" onClick={() => openImport()}><Upload size={15} /> Import</button>
             <button type="button" className="button ink" onClick={() => setDialog({ type: 'form' })}><Plus size={16} /> Add application</button>
+            {hasRight && <button type="button" className="panel-toggle" aria-pressed={rightShown} onClick={toggleRight}
+              title={rightShown ? 'Hide Next up panel' : 'Show Next up panel'} aria-label={rightShown ? 'Hide Next up panel' : 'Show Next up panel'}>
+              <PanelRight size={17} /></button>}
             <span className="topbar-divider" />
             <WindowControls />
           </div>
         </header>
 
-        <div className={view === 'applications' ? 'window-body with-inspector' : 'window-body'}>
+        <div className={['window-body', hasRight && 'has-right', !leftShown && 'left-closed', !rightShown && 'right-closed',
+          compactLeft && 'compact-left', compactRight && 'compact-right'].filter(Boolean).join(' ')}>
+          <div className="panel-slot left" inert={!leftShown}>
           <aside className="sidebar">
             <div className="sidebar-head">
               <h2>Workspace</h2>
               <span className="muted">{applications.length} saved</span>
+              <button type="button" className="icon-button sidebar-close" title="Hide sidebar" aria-label="Hide sidebar" onClick={toggleLeft}>
+                <PanelLeftClose size={16} /></button>
             </div>
             <button type="button" className="new-item" onClick={() => setDialog({ type: 'form' })}><Plus size={15} /> New application</button>
-            <nav aria-label="Workspace">
+            <nav aria-label="Workspace" ref={workspaceNavRef}>
               <button type="button" className={view === 'applications' && !category ? 'nav-link selected' : 'nav-link'}
                 aria-current={view === 'applications' && !category ? 'page' : undefined} onClick={() => navigate('applications')}>
                 <Layers size={16} /><span className="nav-text">Applications</span><span className="nav-tally">{unfinishedCount}</span>
@@ -634,7 +680,7 @@ export function App() {
             </nav>
             {(categories.length > 0 || organizing) && <>
               <p className="sidebar-label">Categories{organizing && <span className="organizing"> · organizing…</span>}</p>
-              <nav aria-label="Categories" className="category-nav">
+              <nav aria-label="Categories" className="category-nav" ref={categoryNavRef}>
                 {categories.map(([name, count]) => <button type="button" key={name}
                   className={view === 'applications' && category === name ? 'nav-link tree selected' : 'nav-link tree'}
                   aria-current={view === 'applications' && category === name ? 'page' : undefined}
@@ -667,6 +713,7 @@ export function App() {
               </div>
             </div>
           </aside>
+          </div>
 
           <main className="workspace">
             <header className="workspace-header">
@@ -678,6 +725,7 @@ export function App() {
               </span>
             </header>
 
+            <div className="view-stage" key={view + ':' + (category ?? '')}>
             {problem && !dialog && <p className="note error" role="alert">{problem}</p>}
 
             {view === 'applications' && <>
@@ -701,7 +749,7 @@ export function App() {
               <section className="list-panel" aria-label="Application list">
                 <div className="list-toolbar">
                   <h2>{category ?? 'All applications'} <span className="muted">{visible.length}</span></h2>
-                  <div className="filters" role="group" aria-label="Deadline and status filters">
+                  <div className="filters" role="group" aria-label="Deadline and status filters" ref={filtersRef}>
                     {FILTERS.map(option => <button type="button" key={option.id} aria-pressed={option.id === filter}
                       onClick={() => setFilter(option.id)}>{option.label}</button>)}
                   </div>
@@ -715,12 +763,12 @@ export function App() {
                 Set up Chrome capture <ArrowRight size={15} /></button>}
             </div> : <table className="application-table">
               <thead><tr><th scope="col">Application</th><th scope="col">Deadline</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-              <tbody>{visible.map(item => {
+              <tbody>{visible.map((item, index) => {
                 const relative = item.status === 'submitted' ? null : relativeDeadline(item.deadlineAt, now);
                 const overdue = hasFilter(item, 'overdue', now);
                 const soon = !overdue && hasFilter(item, 'week', now);
                 const interactive = (target: EventTarget) => target instanceof Element && !!target.closest('button, input, select, a');
-                return <tr key={item.id} aria-selected={selected.has(item.id)}
+                return <tr key={item.id} aria-selected={selected.has(item.id)} style={{ '--i': Math.min(index, 10) } as React.CSSProperties}
                   className={[item.status === 'submitted' && 'is-done', selected.has(item.id) && 'selected',
                     contextMenu.menu && contextMenuTarget === item.id && 'menu-open'].filter(Boolean).join(' ') || undefined}
                   onClick={event => {
@@ -818,11 +866,16 @@ export function App() {
         </section>}
 
         {view === 'settings' && <SettingsView />}
+            </div>
           </main>
+          <div className="panel-slot right" inert={!rightShown}>
           {view === 'applications' && <Inspector applications={applications} now={now} pending={dashboard.pending.length}
             onOpen={id => setDialog({ type: 'detail', id })} onEdit={id => setDialog({ type: 'form', id })}
             onLink={url => guarded(() => tracker.openLink(url))} onCalendar={addToGoogleCalendar}
             onReviewPending={() => navigate('pending')} onShowWeek={showWeek} />}
+          </div>
+          <button type="button" className={(compactLeft && leftDrawer) || (compactRight && rightDrawer && hasRight) ? 'panel-scrim show' : 'panel-scrim'}
+            aria-label="Close panel" tabIndex={-1} onClick={() => { setLeftDrawer(false); setRightDrawer(false); }} />
         </div>
       </div>
 
