@@ -17,6 +17,7 @@
   <img alt="Built with Tauri 2" src="https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square" />
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61dafb?style=flat-square" />
   <img alt="Local first" src="https://img.shields.io/badge/data-stays%20on%20your%20PC-22a35a?style=flat-square" />
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/samanjoy2/apptrack-desktop?style=flat-square&color=8e8e98" /></a>
 </p>
 
 <p align="center">
@@ -29,12 +30,11 @@
 
 <br />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png" />
-  <img src="docs/screenshots/dashboard-light.png" alt="Application Tracker dashboard with overview cards, pipeline, charts and the Next up panel" />
-</picture>
+<p align="center">
+  <img src="docs/theme-switch.gif" alt="Application Tracker switching between dark and light mode with a circular reveal" width="100%" />
+</p>
 
-<p align="center"><sub>Shown with sample data. The screenshot follows your GitHub theme: light or dark.</sub></p>
+<p align="center"><sub>One click switches between dark and light. Shown with sample data.</sub></p>
 
 ---
 
@@ -108,6 +108,14 @@ Application Tracker keeps **one living record per opportunity**: a full-page cop
 ## 📸 Screenshots
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard-light.png" alt="Dashboard in light mode" /></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-dark.png" alt="Dashboard in dark mode" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Dashboard:</b> overview, pipeline, results and what's next</sub></td>
+    <td align="center"><sub><b>Dark mode</b> with your choice of accent color</sub></td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/list-dark.png" alt="Application list in dark mode" /></td>
     <td width="50%"><img src="docs/screenshots/details.png" alt="Application details with document checklist and letters" /></td>
@@ -256,7 +264,19 @@ docs/                README images
 ```
 </details>
 
+## 🤝 Contributing
+
+Bug reports and ideas are welcome. [Open an issue](https://github.com/samanjoy2/apptrack-desktop/issues) with what you expected and what happened (a screenshot helps). For code changes, open a pull request and run the checks in the table above first.
+
 **Built with** [Tauri 2](https://tauri.app) · [React 19](https://react.dev) · [TypeScript](https://www.typescriptlang.org) · [Vite](https://vite.dev) · [Lucide icons](https://lucide.dev) · Rust
+
+---
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 samanjoy2. You're free to use, change and share it; please keep the copyright notice.
+
+The OCR models bundled with the installer come from [ocrs-models](https://github.com/robertknight/ocrs-models) and are licensed separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `src-tauri/models/ATTRIBUTION.txt`.
 
 ---
 
